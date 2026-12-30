@@ -28,6 +28,9 @@ class QuickReplyAction:
 
 class Controller:
     def __init__(self, base_url, access_token):
+        if not base_url or not access_token:
+            raise ValueError("base_url and access_token must be provided.")
+
         self.base_url = base_url
         self.access_token = access_token
         self.headers = {
