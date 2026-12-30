@@ -114,16 +114,16 @@ if __name__ == "__main__":
 
         line_controller = line.Controller(
             base_url=LINE_BASE_URL,
-            access_token=LIVE_ACCESS_TOKEN
+            access_token=LINE_ACCESS_TOKEN
         )
         if error_logs:
             line_controller.push_text(
-                user_id=MASTER_USER_ID, 
+                user_id=LINE_MASTER_USER_ID, 
                 text=f"🚨 以下のエラーが発生しました:\n\n{error_logs[:300]}"
             )
         else:
             line_controller.push_text(
-                user_id=MASTER_USER_ID, 
+                user_id=LINE_MASTER_USER_ID, 
                 text="✅ 本日の処理はすべて正常に終了しました。"
             )
         
