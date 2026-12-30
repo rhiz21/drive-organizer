@@ -32,7 +32,7 @@ class Controller:
         self.access_token = access_token
         self.headers = {
             'Content-Type': 'application/json',
-            'Authorization': f'Bearer {ACCESS_TOKEN}'
+            'Authorization': f'Bearer {self.access_token}'
         }
 
     def _push_core(self, data: dict):
