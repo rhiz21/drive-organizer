@@ -14,4 +14,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD ["sh", "-c", "git config --global --add safe.directory /app && git pull origin master && python main.py"]
+CMD ["sh", "-c", "git config --global --add safe.directory /app && git fetch origin master && git checkout -B master origin/master && exec python main.py"]
