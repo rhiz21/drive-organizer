@@ -1,3 +1,4 @@
 .env
 __pycache__
 logs
+connect_and_compose.sh
