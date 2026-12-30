@@ -16,7 +16,10 @@ RAW_DIR = Path("/raw")
 BACKUP_DIR = Path("/backup")
 FAILED_DIR = Path("/failed")
 PHOTO_DIR = Path("/photos")
-MASTER_USER_ID = "Uf78e04de8742539d8cb9630ad15ba29c"
+LINE_BASE_URL = os.environ.get("LINE_BASE_URL")
+LINE_ACCESS_TOKEN = os.environ.get("LINE_ACCESS_TOKEN")
+LINE_MASTER_USER_ID = os.environ.get("LINE_MASTER_USER_ID")
+
 
 # ------------------------------------------------------------------
 # FUNCTION
@@ -108,9 +111,20 @@ if __name__ == "__main__":
         process_all()
     finally:
         error_logs = log_stream.getvalue()
+
+        line_controller = line.Controller(
+            base_url=LINE_BASE_URL,
+            access_token=LIVE_ACCESS_TOKEN
+        )
         if error_logs:
-            line.push_text(MASTER_USER_ID, f"🚨 以下のエラーが発生しました:\n\n{error_logs[:300]}")
+            line_controller.push_text(
+                user_id=MASTER_USER_ID, 
+                text=f"🚨 以下のエラーが発生しました:\n\n{error_logs[:300]}"
+            )
         else:
-            line.push_text(MASTER_USER_ID, "✅ 本日の処理はすべて正常に終了しました。")
+            line_controller.push_text(
+                user_id=MASTER_USER_ID, 
+                text="✅ 本日の処理はすべて正常に終了しました。"
+            )
         
         log_stream.close()

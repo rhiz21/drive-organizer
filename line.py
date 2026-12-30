@@ -1,16 +1,6 @@
 import requests
 
 # ------------------------------------------------------------------
-# CONSTANT
-# ------------------------------------------------------------------
-BASE_URL = 'https://api.line.me/v2/bot/message'
-ACCESS_TOKEN = 'Zcam+InT/a9aoa90brO2Uy2GT9GC+ARhaFObnRV48n5cA1O3pzcexBhveBMKanSLOdPWSCwCaHLgGRHghvg72v7qIchqQA4Rx1vHPQroK5HkMWHO/ERWFjxiLidHr2aRtZmQIySjQjYZ5HtwPS6M8QdB04t89/1O/w1cDnyilFU='
-HEADERS = {
-    'Content-Type': 'application/json',
-    'Authorization': f'Bearer {ACCESS_TOKEN}'
-}
-
-# ------------------------------------------------------------------
 # CLASS
 # ------------------------------------------------------------------
 class ResponseError(Exception):
@@ -36,96 +26,88 @@ class QuickReplyAction:
             }
         }
 
-# ------------------------------------------------------------------
-# FUNCTION
-# ------------------------------------------------------------------
-def push_core(data):
-    url = f'{BASE_URL}/push'
-    try:
-        response = requests.post(url, headers=HEADERS, json=data)
-        response.raise_for_status()  # HTTPエラーを例外として扱う
-        return {'result': True, 'status': 'succes', 'code': response.status_code}
-    except requests.exceptions.HTTPError:
-        raise ResponseError(response.text, response.status_code)
-    except requests.exceptions.RequestException:
-        raise ResponseError(response.text, response.status_code)
+class Controller:
+    def __init__(self, base_url, access_token):
+        self.base_url = base_url
+        self.access_token = access_token
+        self.headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {ACCESS_TOKEN}'
+        }
 
-def reply_core(data):
-    url = f'{BASE_URL}/reply'
-    try:
-        response = requests.post(url, headers=HEADERS, json=data)
-        response.raise_for_status()  # HTTPエラーを例外として扱う
-        return {'result': True, 'status': 'succes', 'code': response.status_code}
-    except requests.exceptions.HTTPError:
-        raise ResponseError(response.text, response.status_code)
-    except requests.exceptions.RequestException:
-        raise ResponseError(response.text, response.status_code)
+    def _push_core(self, data: dict):
+        url = f'{self.base_url}/push'
+        response = requests.post(
+            url, 
+            headers=self.headers, 
+            json=data
+        )
+        response.raise_for_status() 
 
-def push_text(user_id: str, text: str):
-    data = {
-        'to': user_id,
-        'messages':  [{
-            'type': 'text',
-            'text': text
-        }]
-    }
-    return push_core(data)
+    def _reply_core(self, data: dict):
+        url = f'{self.base_url}/reply'
+        response = requests.post(
+            url, 
+            headers=self.headers, 
+            json=data
+        )
+        response.raise_for_status()
 
-def push_text_quick_reply(user_id: str, text: str, qr_actions):
-    items = []
-    for action in qr_actions:
-        items.append(action.get_json())
-    data = {
-        'to': user_id,
-        'messages': [{
-            'type': 'text',
-            'text': text,
-            'quickReply': {
-                'items': items
-            }
-        }]
-    }
-    return push_core(data)
+    def push_text(self, user_id: str, text: str):
+        data = {
+            'to': user_id,
+            'messages': [{
+                'type': 'text',
+                'text': text
+            }]
+        }
+        self._push_core(data)
 
-def push_texts(user_id: str, texts: str):
-    messages = []
-    for text in texts:
-        messages.append({ 
-            'type': 'text',
-            'text': text
-         })
+    def push_texts(self, user_id: str, texts: list[str]):
+        messages = [{'type': 'text', 'text': text} for text in texts]
+        data = {
+            'to': user_id,
+            'messages': messages
+        }
+        self._push_core(data)
 
-    data = {
-        'to': user_id,
-        'messages': messages
-    }
-    return push_core(data)
+    def push_text_quick_reply(self, user_id: str, text: str, qr_actions: list[QuickReplyAction]):
+        items = [action.get_json() for action in qr_actions]
+        data = {
+            'to': user_id,
+            'messages': [{
+                'type': 'text',
+                'text': text,
+                'quickReply': {
+                    'items': items
+                }
+            }]
+        }
+        self._push_core(data)
 
-def reply_text(reply_token, text):
-    data = {
-        'replyToken': reply_token,
-        'messages': [{
-            'type': 'text',
-            'text': text
-        }]
-    }
-    return reply_core(data)
+    def reply_text(self, reply_token: str, text: str):
+        data = {
+            'replyToken': reply_token,
+            'messages': [{
+                'type': 'text',
+                'text': text
+            }]
+        }
+        self._reply_core(data)
 
-def reply_text_quick_reply(reply_token: str, text: str, qr_actions):
-    items = []
-    for action in qr_actions:
-        items.append(action.get_json())
-    data = {
-        'replyToken': reply_token,
-        'messages': [{
-            'type': 'text',
-            'text': text,
-            'quickReply': {
-                'items': items
-            }
-        }]
-    }
-    return reply_core(data)
+    def reply_text_quick_reply(self, reply_token: str, text: str, qr_actions: list[QuickReplyAction]):
+        items = [action.get_json() for action in qr_actions]
+        data = {
+            'replyToken': reply_token,
+            'messages': [{
+                'type': 'text',
+                'text': text,
+                'quickReply': {
+                    'items': items
+                }
+            }]
+        }
+        self._reply_core(data)
 
 # ------------------------------------------------------------------
 # MAIN

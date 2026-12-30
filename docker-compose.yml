@@ -17,3 +17,5 @@ services:
     tty: true
     environment:
       - TZ=Asia/Tokyo
+    env_file:
+      - /volume1/docker/drive-organizer/.env
